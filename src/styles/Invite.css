@@ -1,0 +1,437 @@
+
+    .page-invite {
+      --red: #E60012;
+      --red-dark: #A80010;
+      --red-deep: #6B000A;
+      --red-soft: #FFE4E6;
+      --gold: #FFD02F;
+      --gold-deep: #D98A00;
+      --page-bg: #FFF5F6;
+      --card: #FFFFFF;
+      --line: #F6E4E6;
+      --ink: #2A0609;
+      --muted: #8C6D72;
+      --font-ui: "Plus Jakarta Sans", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .page-invite, .page-invite * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page-invite, .page-invite {
+      height: 100%;
+      overflow: hidden;
+      background: var(--page-bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-invite a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .page-invite button {
+      font-family: inherit;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .page-invite svg {
+      display: block;
+    }
+
+    .page-invite .page {
+      position: relative;
+      max-width: 480px;
+      margin: 0 auto;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--page-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .page-invite .topbar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #F00014 0%, var(--red) 60%, var(--red-dark) 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px -12px rgba(74, 0, 6, 0.5);
+    }
+
+    .page-invite .top-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .page-invite .top-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .page-invite .topbar h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    /* Scroll Container */
+    .page-invite .scroll-container {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 12px 14px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .page-invite .scroll-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Hero Graphic Card */
+    .page-invite .hero-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 14px 28px -18px rgba(74, 0, 6, 0.28);
+    }
+
+    .page-invite .hero-artwork {
+      width: 100%;
+      height: 196px;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .page-invite .hero-artwork svg {
+      display: none;
+    }
+
+    .page-invite .hero-artwork img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Referral Link Card */
+    .page-invite .ref-card {
+      margin-top: 12px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 15px 14px;
+      box-shadow: 0 14px 28px -20px rgba(74, 0, 6, 0.22);
+    }
+
+    .page-invite .ref-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .page-invite .ref-head svg {
+      color: var(--red);
+      flex-shrink: 0;
+    }
+
+    .page-invite .ref-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--page-bg);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 6px 6px 6px 12px;
+    }
+
+    .page-invite .ref-url {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-invite .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #FF2438, var(--red-dark));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -6px rgba(230, 0, 18, 0.7);
+      transition: transform 0.12s;
+    }
+
+    .page-invite .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .page-invite .share-divider {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 14px 0 12px;
+    }
+
+    .page-invite .share-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .page-invite .share-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s;
+    }
+
+    .page-invite .share-item:active {
+      transform: translateY(2px);
+    }
+
+    .page-invite .share-ic {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.25);
+    }
+
+    .page-invite .share-ic.wa {
+      background: #25D366;
+    }
+
+    .page-invite .share-ic.tg {
+      background: #229ED9;
+    }
+
+    .page-invite .share-ic.fb {
+      background: #1877F2;
+    }
+
+    .page-invite .share-ic.tw {
+      background: #111111;
+    }
+
+    .page-invite .share-ic.more {
+      background: var(--red-soft);
+      color: var(--red);
+      box-shadow: none;
+    }
+
+    .page-invite .share-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Section Titles */
+    .page-invite .sec-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 18px 2px 10px;
+    }
+
+    .page-invite .sec-row h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .page-invite .sec-row .meta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Commission Levels */
+    .page-invite .comm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .page-invite .comm-card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 12px 24px -18px rgba(74, 0, 6, 0.25);
+      padding-bottom: 12px;
+    }
+
+    .page-invite .comm-top {
+      padding: 5px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+
+    .page-invite .comm-card.lv1 .comm-top {
+      background: linear-gradient(90deg, #E60012, #FF2A3C);
+    }
+
+    .page-invite .comm-card.lv2 .comm-top {
+      background: linear-gradient(90deg, #C90010, #E82738);
+    }
+
+    .page-invite .comm-card.lv3 .comm-top {
+      background: linear-gradient(90deg, #F47280, #FF99A4);
+    }
+
+    .page-invite .comm-pct {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--red);
+      margin-top: 10px;
+      line-height: 1.15;
+    }
+
+    .page-invite .comm-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .page-invite .comm-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      padding: 0 4px;
+    }
+
+    /* How It Works Card */
+    .page-invite .steps-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px 14px;
+      box-shadow: 0 14px 28px -20px rgba(74, 0, 6, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page-invite .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .page-invite .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .page-invite .step-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .page-invite .step-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .page-invite .step-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Toast */
+    .page-invite .toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 120;
+      background: var(--ink);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .page-invite .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 360px) {
+      .page-invite .hero-artwork {
+        height: 168px;
+      }
+
+      .page-invite .share-ic {
+        width: 38px;
+        height: 38px;
+      }
+
+      .page-invite .comm-pct {
+        font-size: 18px;
+      }
+    }
+  

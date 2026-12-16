@@ -1,0 +1,346 @@
+
+    .page-login {
+      --red: #E60012;
+      --red-dark: #9E000C;
+      --navy: #0B1B5E;
+      --gold: #F6C315;
+      --gold-border: #F5CE28;
+      --cream: #FFFDF7;
+      --field-bg: #FFFFFF;
+      --field-border: #E5DEC9;
+      --ink: #241012;
+      --muted: #8A867E;
+    }
+
+    .page-login, .page-login * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page-login, .page-login {
+      min-height: 100%;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: #7CC24A;
+      overflow-x: hidden;
+    }
+
+    .page-login button, .page-login input {
+      font-family: inherit;
+    }
+
+    /* Full-screen Theme Image Layer */
+    .page-login .theme-screen {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(180deg, #98D1F3 0%, #DFF1FB 40%, #A8D86C 62%, #6AA93B 100%);
+      overflow: hidden;
+    }
+
+    .page-login .theme-bg-img {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-login .theme-scrim {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255, 253, 245, 0.12) 0%, rgba(20, 14, 4, 0.22) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Auth Card Container */
+    .page-login .auth-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .page-login .auth-card {
+      background: var(--cream);
+      border: 3px solid var(--gold-border);
+      border-radius: 26px;
+      padding: 24px 22px 20px;
+      box-shadow:
+        0 22px 46px rgba(24, 12, 2, 0.34),
+        inset 0 2px 0 #FFFFFF;
+    }
+
+    /* Login / Register Tabs */
+    .page-login .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    .page-login .tab-btn {
+      position: relative;
+      background: none;
+      border: 0;
+      padding: 6px 4px 10px;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #9A9893;
+      cursor: pointer;
+      transition: color 0.16s ease;
+    }
+
+    .page-login .tab-btn::after {
+      content: "";
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: 0;
+      height: 3px;
+      border-radius: 99px;
+      background: #E6E3DC;
+      transition: all 0.2s ease;
+    }
+
+    .page-login .tab-btn.active {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .page-login .tab-btn.active::after {
+      left: 6%;
+      right: 6%;
+      height: 3.5px;
+      background: var(--red);
+    }
+
+    /* Pill Input Fields */
+    .page-login .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .page-login .pill-field {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 50px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--field-bg);
+      border: 1.5px solid var(--field-border);
+      box-shadow: 0 2px 6px rgba(35, 18, 2, 0.05);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .page-login .pill-field:focus-within {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.12);
+    }
+
+    .page-login .badge-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #FDE7E9;
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .page-login .pill-field input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .page-login .pill-field input::placeholder {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .page-login .eye-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 0;
+      background: transparent;
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .page-login .eye-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Primary Crimson Login Button */
+    .page-login .login-btn {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #F51626 0%, #DF0011 65%, #B8000D 100%);
+      box-shadow:
+        0 8px 18px rgba(185, 0, 13, 0.36),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .page-login .login-btn:hover {
+      filter: brightness(1.03);
+    }
+
+    .page-login .login-btn:active {
+      transform: translateY(2px);
+    }
+
+    .page-login .login-label {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.2px;
+    }
+
+    .page-login .login-arrow {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(70, 0, 5, 0.25);
+    }
+
+    /* Footer Register Link with Flanking Red Squares */
+    .page-login .footer-switch {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .page-login .footer-switch::before, .page-login .footer-switch::after {
+      content: "";
+      flex: 1;
+      max-width: 44px;
+      height: 1px;
+      background: #E2D9C5;
+    }
+
+    .page-login .square-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--red);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .page-login .footer-switch a {
+      color: var(--red);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .page-login .footer-switch a:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast */
+    .page-login .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translate(-50%, -16px);
+      z-index: 99;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 24px rgba(11, 27, 94, 0.35);
+    }
+
+    .page-login .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 480px) {
+      .page-login .theme-screen {
+        padding: 16px 12px 24px;
+      }
+
+      .page-login .auth-shell {
+        max-width: 100%;
+      }
+
+      .page-login .auth-card {
+        border-radius: 22px;
+        padding: 20px 16px 18px;
+      }
+
+      .page-login .pill-field {
+        height: 48px;
+      }
+
+      .page-login .login-btn {
+        height: 50px;
+      }
+
+      .page-login .login-label {
+        font-size: 16.5px;
+      }
+
+      .page-login .login-arrow {
+        width: 36px;
+        height: 36px;
+      }
+    }
+  

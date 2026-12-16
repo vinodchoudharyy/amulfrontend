@@ -1,0 +1,618 @@
+
+    .page-task {
+      --red: #E60012;
+      --red-dark: #A80010;
+      --red-deep: #6B000A;
+      --red-soft: #FFE4E6;
+      --page-bg: #FFF5F6;
+      --card: #FFFFFF;
+      --line: #FFD6DA;
+      --ink: #2A0609;
+      --muted: #9A7A7E;
+      --gold: #FBC430;
+      --font-ui: "Plus Jakarta Sans", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .page-task, .page-task * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page-task, .page-task {
+      height: 100%;
+      overflow: hidden;
+      background: #F4E9EB;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-task a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .page-task button {
+      font-family: inherit;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .page-task svg {
+      display: block;
+    }
+
+    /* Responsive App Container */
+    .page-task .page {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--page-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(74, 0, 6, 0.08);
+    }
+
+    /* Header & Lucky Wheel Stage */
+    .page-task .task-header {
+      position: relative;
+      padding: 20px 16px 56px;
+      background: radial-gradient(circle at 80% 10%, #FF3B4F 0%, var(--red) 55%, var(--red-dark) 100%);
+      border-radius: 0 0 28px 28px;
+      color: #fff;
+      text-align: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .page-task .task-header h1 {
+      position: relative;
+      z-index: 2;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      margin-bottom: 14px;
+    }
+
+    .page-task .task-deco {
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(110, 0, 10, 0.25);
+      pointer-events: none;
+    }
+
+    .page-task .task-deco-2 {
+      position: absolute;
+      left: -30px;
+      bottom: 20px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    /* Wheel Assembly */
+    .page-task .wheel-stage {
+      position: relative;
+      z-index: 2;
+      width: 236px;
+      height: 236px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-task .wheel-rim {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #FFFFFF, #FFE4E6);
+      box-shadow: 0 16px 32px rgba(74, 0, 6, 0.42), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+      padding: 8px;
+    }
+
+    .page-task .wheel-rotor {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.2, 1);
+      will-change: transform;
+    }
+
+    .page-task .wheel-rotor svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Pointer */
+    .page-task .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 28px;
+      height: 32px;
+      filter: drop-shadow(0 4px 6px rgba(74, 0, 6, 0.45));
+    }
+
+    /* Working Center SPIN GO Button */
+    .page-task .spin-go-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #FFFFFF, #FFF0F2);
+      border: 4px solid var(--gold);
+      box-shadow: 0 8px 18px rgba(74, 0, 6, 0.38), inset 0 -3px 6px rgba(230, 0, 18, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--red-deep);
+      letter-spacing: 0.3px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .page-task .spin-go-btn:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.92);
+    }
+
+    .page-task .spin-go-btn:disabled {
+      opacity: 0.85;
+      cursor: not-allowed;
+    }
+
+    /* Scrollable Content */
+    .page-task .scroll-container {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    }
+
+    .page-task .scroll-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Floating Spins Card */
+    .page-task .spins-card {
+      position: relative;
+      z-index: 4;
+      margin: -34px 14px 0;
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 18px 34px -20px rgba(74, 0, 6, 0.28);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .page-task .spins-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .page-task .spins-coin {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--red-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red);
+      font-size: 19px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .page-task .spins-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--red);
+      line-height: 1.1;
+    }
+
+    .page-task .spins-lbl {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .page-task .spin-action-btn {
+      flex: 1;
+      max-width: 175px;
+      height: 44px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #F20014, var(--red-dark));
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -8px rgba(230, 0, 18, 0.7);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .page-task .spin-action-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .page-task .spin-action-btn.is-empty {
+      background: var(--red-soft);
+      color: #a86b70;
+      box-shadow: none;
+    }
+
+    .page-task .task-hint {
+      margin: 10px 14px 0;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    .page-task .task-section {
+      margin: 14px 14px 0;
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 18px 34px -22px rgba(74, 0, 6, 0.22);
+      padding: 18px 16px;
+    }
+
+    .page-task .task-section h2 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .page-task .task-section .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Steps */
+    .page-task .step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .page-task .step:last-of-type {
+      margin-bottom: 10px;
+    }
+
+    .page-task .step-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--red-soft);
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .page-task .step-icon svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .page-task .step-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .page-task .step-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .page-task .step-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .page-task .explore-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 23px;
+      background: var(--red-soft);
+      color: var(--red-deep);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      transition: transform 0.12s ease;
+    }
+
+    .page-task .explore-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Reward Grid */
+    .page-task .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .page-task .reward-card {
+      background: var(--page-bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 4px;
+      text-align: center;
+    }
+
+    .page-task .reward-card svg {
+      width: 20px;
+      height: 20px;
+      color: var(--red);
+      margin: 0 auto 4px;
+    }
+
+    .page-task .reward-amt {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--red-deep);
+    }
+
+    /* Win Popup Modal */
+    .page-task .win-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(42, 6, 9, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .page-task .win-modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .page-task .win-box {
+      width: 100%;
+      max-width: 310px;
+      background: #fff;
+      border-radius: 28px;
+      padding: 26px 20px 22px;
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+      box-shadow: 0 24px 48px rgba(42, 6, 9, 0.4);
+    }
+
+    .page-task .win-modal.show .win-box {
+      transform: scale(1);
+    }
+
+    .page-task .win-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--red-soft);
+      color: var(--red);
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .page-task .win-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .page-task .win-prize {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--red);
+      margin: 6px 0;
+    }
+
+    .page-task .win-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .page-task .win-close {
+      width: 100%;
+      height: 46px;
+      border-radius: 23px;
+      background: linear-gradient(135deg, #F20014, var(--red-dark));
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Bottom Navigation */
+    .page-task .footer {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      width: 100%;
+      max-width: 480px;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transform: translateX(-50%);
+      box-shadow: 0 -10px 30px -14px rgba(74, 0, 6, 0.35), inset 0 1px 0 #fff;
+    }
+
+    .page-task .nav-item {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 0 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #b58a90;
+      transition: color 0.16s;
+    }
+
+    .page-task .nav-item svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .page-task .nav-item.active {
+      color: var(--red);
+    }
+
+    .page-task .nav-spin {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .page-task .nav-spin__btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 62px;
+      height: 62px;
+      margin-top: -34px;
+      margin-bottom: 3px;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 12px 24px -10px rgba(230, 0, 18, 0.85), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s;
+    }
+
+    .page-task .nav-spin__btn img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      animation: task-nav-spin-rotate 6s linear infinite;
+    }
+
+    .page-task .nav-spin__btn::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid rgba(230, 0, 18, 0.45);
+      animation: task-nav-spin-pulse 2.2s ease-out infinite;
+    }
+
+    @keyframes task-nav-spin-rotate {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes task-nav-spin-pulse {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.9;
+      }
+
+      70% {
+        transform: scale(1.15);
+        opacity: 0;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .page-task .wheel-stage {
+        width: 212px;
+        height: 212px;
+      }
+
+      .page-task .spin-go-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 11px;
+      }
+
+      .page-task .reward-grid {
+        gap: 6px;
+      }
+    }
+  
