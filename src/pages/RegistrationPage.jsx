@@ -221,7 +221,7 @@ window.switchMode = switchMode;
 
           <div className="terms-row">
             <label className="terms-check">
-              <input type="checkbox" id="agreeTerms" checked />
+              <input type="checkbox" id="agreeTerms" defaultChecked />
               <span className="checkmark">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />

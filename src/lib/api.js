@@ -1,4 +1,4 @@
-export const API_BASE = 'https://amulbackend.onrender.com';
+export const API_BASE = 'http://localhost:5000';
 
 export async function apiFetch(path, opts) {
   let res = await fetch(API_BASE + path, Object.assign({ credentials: 'include' }, opts || {}));
