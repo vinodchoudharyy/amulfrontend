@@ -6,14 +6,18 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --port 5500"
+    "preview": "vite preview --port 5500",
+    "android:build": "npm run build && node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist/downloads/amul-ghee.apk', { force: true })\" && cap sync android && cd android && gradlew.bat assembleDebug && cd .. && node --input-type=module -e \"import { mkdirSync, copyFileSync } from 'node:fs'; mkdirSync('public/downloads', { recursive: true }); copyFileSync('android/app/build/outputs/apk/debug/app-debug.apk', 'public/downloads/amul-ghee.apk')\" && npm run build"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@vitejs/plugin-react": "^4.3.1",
     "postcss": "^8.5.35",
     "vite": "^5.4.8"

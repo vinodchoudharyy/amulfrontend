@@ -514,4 +514,74 @@
         opacity: 0;
       }
     }
-  
+
+.profile-order-history {
+  margin: 8px 12px 12px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #f0d9dc;
+  overflow: hidden;
+}
+
+.profile-order-history__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #f1eaeb;
+}
+
+.profile-order-history__view {
+  color: #e60012;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.profile-order-history__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid #f5eff0;
+}
+
+.profile-order-history__item:last-child {
+  border-bottom: 0;
+}
+
+.profile-order-history__name {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.profile-order-history__meta {
+  margin-top: 3px;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #777;
+  font-size: 10px;
+}
+
+.profile-order-history__amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.profile-order-history__status {
+  margin-top: 4px;
+  font-size: 10px;
+  text-transform: capitalize;
+  color: #777;
+}
+
+.profile-order-history__status--paid {
+  color: #168a45;
+}

@@ -290,6 +290,74 @@
       line-height: 1.45;
     }
 
+    .page-income .transaction-history-card {
+      margin: 14px 14px 0;
+      padding: 18px 14px;
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: 0 14px 28px -20px rgba(74, 0, 6, 0.22);
+    }
+
+    .page-income .transaction-history-card h2 {
+      margin-bottom: 10px;
+      color: var(--red-dark);
+      font-size: 16px;
+    }
+
+    .page-income .transaction-history-empty,
+    .page-income .transaction-history-error {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .page-income .transaction-history-error {
+      color: var(--red);
+    }
+
+    .page-income .transaction-history-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid #F6E6E8;
+    }
+
+    .page-income .transaction-history-main,
+    .page-income .transaction-history-side {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .page-income .transaction-history-main strong,
+    .page-income .transaction-history-side strong {
+      font-size: 13px;
+    }
+
+    .page-income .transaction-history-main small,
+    .page-income .transaction-history-side small {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .page-income .transaction-history-side {
+      flex-shrink: 0;
+      align-items: flex-end;
+    }
+
+    .page-income .transaction-history-status--paid {
+      color: #138448 !important;
+    }
+
+    .page-income .transaction-history-status--failed,
+    .page-income .transaction-history-status--cancelled {
+      color: var(--red) !important;
+    }
+
     .page-income .p-buy {
       position: relative;
       display: inline-flex;

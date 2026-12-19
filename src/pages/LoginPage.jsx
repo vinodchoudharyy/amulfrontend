@@ -36,9 +36,14 @@ function togglePasswordVisibility(btn) {
 
 async function handleLoginSubmit(e) {
   e.preventDefault();
+  const name = document.getElementById('nameInput').value.trim();
   const phone = document.getElementById('phoneInput').value.replace(/\D/g, '');
   const password = document.getElementById('passwordInput').value;
 
+  if (name.length < 2) {
+    showToast('Please enter your name');
+    return;
+  }
   if (phone.length < 10) {
     showToast('Please enter a valid 10-digit phone number');
     return;
@@ -57,7 +62,7 @@ async function handleLoginSubmit(e) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ mobileNumber: phone, password: password })
+      body: JSON.stringify({ fullName: name, mobileNumber: phone, password: password })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Login failed');
@@ -91,6 +96,15 @@ window.switchTab = switchTab;
 
         <form id="loginForm" onSubmit={(e) => handleLoginSubmit(e)} noValidate>
           <div className="form-stack">
+            <div className="pill-field">
+              <span className="badge-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5v.5H5v-.5z" />
+                </svg>
+              </span>
+              <input type="text" id="nameInput" placeholder="Enter Your Name" autoComplete="name" />
+            </div>
             <div className="pill-field">
               <span className="badge-icon" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">

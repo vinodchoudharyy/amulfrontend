@@ -1,0 +1,131 @@
+.payment-result-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: linear-gradient(160deg, #fff8f8, #f8f8fb);
+  color: #241012;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.payment-result-card {
+  width: min(100%, 480px);
+  padding: 32px 26px;
+  border: 1px solid #f0d7d9;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(58, 12, 18, .12);
+  text-align: center;
+}
+
+.payment-result-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: #e7f7ee;
+  color: #138448;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.payment-result-card--pending .payment-result-icon {
+  background: #fff5d8;
+  color: #9c6a00;
+}
+
+.payment-result-card--failed .payment-result-icon,
+.payment-result-card--cancelled .payment-result-icon {
+  background: #fde7e9;
+  color: #c40012;
+}
+
+.payment-result-card h1 {
+  margin: 0;
+  color: #9e000c;
+  font-size: 24px;
+}
+
+.payment-result-message {
+  margin: 10px 0 22px;
+  color: #6f6465;
+  line-height: 1.5;
+}
+
+.payment-result-error {
+  color: #b00020;
+  font-size: 13px;
+}
+
+.payment-result-details {
+  margin: 20px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff8f0;
+  text-align: left;
+}
+
+.payment-result-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f0e5d7;
+}
+
+.payment-result-details div:last-child {
+  border-bottom: 0;
+}
+
+.payment-result-details dt {
+  color: #786d67;
+}
+
+.payment-result-details dd {
+  max-width: 62%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  text-align: right;
+}
+
+.payment-status--paid {
+  color: #138448;
+}
+
+.payment-status--failed,
+.payment-status--cancelled {
+  color: #c40012;
+}
+
+.payment-result-refresh,
+.payment-result-links a {
+  display: inline-block;
+  margin: 8px 5px 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #e60012;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.payment-result-links a:first-child {
+  background: #fff0f1;
+  color: #b00010;
+}
+
+@media (max-width: 420px) {
+  .payment-result-card {
+    padding: 26px 18px;
+  }
+
+  .payment-result-details div {
+    font-size: 13px;
+  }
+}

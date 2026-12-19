@@ -42,25 +42,28 @@ function showToast(msg) {
 }
 
 async function submitRecharge() {
-  const val = Math.floor(Number(document.getElementById('amtInput').value));
-  if (!val || val < 150) {
-    showToast('Minimum recharge amount is ₹150');
+  const val = Number(document.getElementById('amtInput').value);
+  if (!Number.isInteger(val) || val < 150 || val > 50000) {
+    showToast('Recharge amount must be between ₹150 and ₹50,000');
     return;
   }
   const btn = document.querySelector('.submit-btn');
   const orig = btn.textContent;
   btn.disabled = true;
   btn.textContent = 'Creating payment...';
+  let gatewayOrderId;
+  let checkoutOpened = false;
+  let paymentHandled = false;
   try {
-    const res = await apiFetch('/api/recharge/create-order', {
+    const res = await apiFetch('/api/payment/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount: val })
+      body: JSON.stringify({ type: 'recharge', amount: val })
     });
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) { showToast('Please login first'); setTimeout(() => navigate('/login'), 800); return; }
     if (!res.ok) throw new Error(data.error || 'Failed to create payment');
-    const activeChannel = document.querySelector('.channel-item.active .channel-name')?.textContent || 'UPI Fast Pay';
+    gatewayOrderId = data.razorpayOrderId;
     await loadRazorpay();
     const rzp = new window.Razorpay({
       key: data.keyId,
@@ -68,43 +71,56 @@ async function submitRecharge() {
       currency: data.currency || 'INR',
       order_id: data.razorpayOrderId,
       name: 'Amul Ghee',
-      description: 'Wallet recharge ₹' + val + ' (' + activeChannel + ')',
-      prefill: { method: 'upi' },
+      description: 'Wallet recharge',
+      method: { upi: true, card: true, netbanking: true, wallet: true },
       theme: { color: '#E60012' },
       handler: async function (response) {
-        btn.disabled = true;
+        paymentHandled = true;
         btn.textContent = 'Verifying payment...';
         try {
-          const vRes = await apiFetch('/api/recharge/verify', {
+          const vRes = await apiFetch('/api/payment/verify', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(response)
           });
-          const vData = await vRes.json().catch(() => ({}));
-          if (!vRes.ok) throw new Error(vData.error || 'Payment verification failed');
-          showToast('Recharge successful. Wallet: ₹' + Number(vData.walletBalance || 0).toFixed(2));
-          setTimeout(() => navigate('/income'), 900);
+          if (!vRes.ok && vRes.status !== 202) {
+            const vData = await vRes.json().catch(() => ({}));
+            throw new Error(vData.error || 'Payment verification failed');
+          }
         } catch (err) {
-          showToast(err.message || 'Payment verification failed');
-        } finally {
+          showToast(err.message || 'Checking payment status…');
+        }
+        navigate(`/payment-result?orderId=${encodeURIComponent(gatewayOrderId)}`);
+      },
+      modal: {
+        ondismiss: async function () {
+          if (!paymentHandled) {
+            await apiFetch(`/api/payment/cancel/${encodeURIComponent(gatewayOrderId)}`, { method: 'POST' }).catch(() => {});
+            showToast('Payment cancelled. You can try again.');
+          }
           btn.disabled = false;
           btn.textContent = orig;
         }
-      },
-      modal: {
-        ondismiss: function () { showToast('Payment cancelled'); }
       }
     });
     rzp.on('payment.failed', function (resp) {
       const reason = resp && resp.error && resp.error.description ? resp.error.description : 'Payment failed';
       showToast(reason);
+      navigate(`/payment-result?orderId=${encodeURIComponent(gatewayOrderId)}`);
     });
+    checkoutOpened = true;
     rzp.open();
   } catch (err) {
+    checkoutOpened = false;
     showToast(err.message || 'Payment failed');
+    if (gatewayOrderId) {
+      await apiFetch(`/api/payment/cancel/${encodeURIComponent(gatewayOrderId)}`, { method: 'POST' }).catch(() => {});
+    }
   } finally {
-    btn.disabled = false;
-    btn.textContent = orig;
+    if (!checkoutOpened) {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
   }
 }
 
@@ -131,7 +147,7 @@ async function submitRecharge() {
           <h1>Recharge</h1>
         </div>
         <div className="amt" id="dispAmt">₹0</div>
-        <div className="demo">RAZORPAY TEST MODE</div>
+        <div className="demo">SECURE RAZORPAY CHECKOUT</div>
       </header>
 
       
@@ -140,7 +156,7 @@ async function submitRecharge() {
         <p>Select or enter your preferred recharge amount.</p>
         <div className="amtfield">
           <span className="cur">₹</span>
-          <input type="number" id="amtInput" inputMode="numeric" placeholder="0" onInput={(e) => syncAmt(e.currentTarget.value)} />
+          <input type="number" id="amtInput" inputMode="numeric" min="150" max="50000" step="1" placeholder="0" onInput={(e) => syncAmt(e.currentTarget.value)} />
           <button type="button" className="clear" onClick={(e) => clearAmt()} aria-label="Clear amount">✕</button>
         </div>
         <div className="amtgrid">
@@ -165,8 +181,8 @@ async function submitRecharge() {
               </svg>
             </div>
             <div className="channel-info">
-              <div className="channel-name">UPI Fast Pay (Channel A)</div>
-              <div className="channel-sub">Instant credit • ₹285 – ₹50,000</div>
+              <div className="channel-name">UPI Intent &amp; QR</div>
+              <div className="channel-sub">UPI apps open on supported phones; desktop uses QR</div>
             </div>
             <div className="channel-radio"></div>
           </button>
@@ -178,8 +194,8 @@ async function submitRecharge() {
               </svg>
             </div>
             <div className="channel-info">
-              <div className="channel-name">UPI Express (Channel B)</div>
-              <div className="channel-sub">GPay, PhonePe, Paytm • 24/7</div>
+              <div className="channel-name">Other payment methods</div>
+              <div className="channel-sub">Cards, net banking &amp; wallets via Razorpay</div>
             </div>
             <div className="channel-radio"></div>
           </button>

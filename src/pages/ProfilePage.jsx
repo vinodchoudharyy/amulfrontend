@@ -1,15 +1,27 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch, showToastById, loadRazorpay, API_BASE } from '../lib/api.js';
 import '../styles/Profile.css';
 
 export default function ProfilePage() {
   const navigate = useNavigate();
+  const [orders, setOrders] = useState([]);
+  const [walletBalance, setWalletBalance] = useState(0);
+
+function formatINR(amount) {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 2
+  }).format(Number(amount) || 0);
+}
+
 async function loadProfile() {
   try {
     let res = await apiFetch('/api/auth/me');
     if (!res.ok) return;
     const u = await res.json();
+    setWalletBalance(Number(u.walletBalance) || 0);
     const mob = u.mobileNumber || '';
     if (mob) {
       document.getElementById('profMobile').textContent = mob.slice(0, 3) + '***' + mob.slice(-4);
@@ -51,6 +63,14 @@ async function doLogout(e) {
   useEffect(() => {
 
 loadProfile();
+apiFetch('/api/payment/history')
+  .then(async response => {
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      setOrders((data.items || []).filter(item => item.type === 'product').slice(0, 5));
+    }
+  })
+  .catch(() => {});
 
   }, []);
 
@@ -100,8 +120,8 @@ loadProfile();
 
         <div className="prof-balance">
           <div className="col">
-            <div className="amt">₹0</div>
-            <div className="lbl">Avalible Balance</div>
+            <div className="amt">{formatINR(walletBalance)}</div>
+            <div className="lbl">Available Balance</div>
           </div>
           <div className="col">
             <div className="amt">₹0</div>
@@ -135,7 +155,7 @@ loadProfile();
           <div className="qa-lbl">Withdraw</div>
         </Link>
 
-        <Link to="/home" className="qa">
+        <a href="/downloads/amul-ghee.apk" className="qa" download="Amul-Ghee.apk">
           <div className="qa-ic dark">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 16V4m0 0l-4 4m4-4l4 4" />
@@ -143,7 +163,7 @@ loadProfile();
             </svg>
           </div>
           <div className="qa-lbl">APK</div>
-        </Link>
+        </a>
 
         <Link to="/home" className="qa">
           <div className="qa-ic">
@@ -217,6 +237,35 @@ loadProfile();
           <div className="svc-chev">›</div>
         </Link>
 
+        {orders.length > 0 && (
+          <div className="profile-order-history">
+            <div className="profile-order-history__head">
+              <div className="svc-title">My Orders</div>
+              <Link to="/income" className="profile-order-history__view">View all</Link>
+            </div>
+            {orders.map(order => (
+              <Link
+                key={order._id}
+                to={`/payment-result?orderId=${encodeURIComponent(order.razorpayOrderId || '')}`}
+                className="profile-order-history__item"
+              >
+                <div>
+                  <div className="profile-order-history__name">{order.productName}</div>
+                  <div className="profile-order-history__meta">
+                    {order.receipt || order.razorpayPaymentId || order.razorpayOrderId}
+                  </div>
+                </div>
+                <div className="profile-order-history__amount">
+                  <b>₹{Number(order.amount || 0).toLocaleString('en-IN')}</b>
+                  <span className={`profile-order-history__status profile-order-history__status--${order.status}`}>
+                    {order.status}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+
         <Link to="/home" className="svc-row">
           <div className="svc-ic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -229,6 +278,20 @@ loadProfile();
           </div>
           <div className="svc-chev">›</div>
         </Link>
+
+        <a href="https://t.me/amulGhee" target="_blank" rel="noopener" className="svc-row">
+          <div className="svc-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4M12 8h.01" />
+            </svg>
+          </div>
+          <div className="svc-info">
+            <div className="svc-title">Customer Support</div>
+            <div className="svc-sub">Chat with us on Telegram</div>
+          </div>
+          <div className="svc-chev">›</div>
+        </a>
 
         <a href="#" className="svc-row" onClick={(e) => doLogout(e)}>
           <div className="svc-ic">

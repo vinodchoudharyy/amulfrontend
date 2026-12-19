@@ -8,6 +8,7 @@ export default function HomePage() {
 const selectedProductIdRef = useRef(null);
 const hasSpecialOfferRef = useRef(false);
 const userBalanceRef = useRef(0);
+const catalogReadyRef = useRef(false);
 let hideTimer = null;
 
 function showToast(message, time) {
@@ -40,16 +41,20 @@ function isSpecialOfferName(name) {
 }
 
 function openBuy(btn) {
+  if (!catalogReadyRef.current || !btn.getAttribute('data-db-product-id')) {
+    showToast('Product details are still loading. Please try again.', 4);
+    return;
+  }
   const planName = btn.getAttribute("data-name") || '';
 
   if (!hasSpecialOfferRef.current
     && !isSpecialOfferName(planName)
     && userBalanceRef.current > 0) {
-    showToast('Please purchase the Offer Plan (₹720) first before buying any other plan.', 4);
+    showToast('Please purchase the Offer Plan (₹10) first before buying any other plan.', 4);
     return;
   }
 
-  selectedProductIdRef.current = btn.getAttribute("data-product-id");
+  selectedProductIdRef.current = btn.getAttribute("data-db-product-id");
   document.getElementById("cfName").textContent = planName;
   document.getElementById("cfAmt").textContent = btn.getAttribute("data-price");
   document.getElementById("cfDaily").textContent = btn.getAttribute("data-daily");
@@ -78,56 +83,122 @@ function closeService() {
   document.getElementById("svcSheet").classList.remove("show");
 }
 
-function isLowBalance(message) {
-  if (!message) return false;
-  const m = ('' + message).toLowerCase();
-  const keywords = [
-    'insufficient balance', 'insufficient', 'low balance', 'not enough balance',
-    'not enough', 'balance low', 'balance kam', 'balance not enough',
-    'balance is low', 'balance is insufficient', 'please recharge',
-    'please add balance', 'add balance', 'recharge first', 'recharge your',
-    'account balance', 'wallet balance', 'balance is 0', 'balance 0', 'no balance'
-  ];
-  for (let i = 0; i < keywords.length; i++) {
-    if (m.indexOf(keywords[i]) !== -1) return true;
-  }
-  return false;
-}
-
 async function purchaseProduct() {
   if (!selectedProductIdRef.current) return;
   document.getElementById("gLoader").classList.add("show");
   const pid = selectedProductIdRef.current;
+  let gatewayOrderId;
   try {
-    const res = await apiFetch('/api/orders', {
+    const res = await apiFetch('/api/payment/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ productId: pid, quantity: 1 })
+      body: JSON.stringify({ type: 'product', productId: pid, quantity: 1 })
     });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      document.getElementById("gLoader").classList.remove("show");
+      closeBuy();
+      showToast('Please login to purchase.');
+      setTimeout(() => navigate('/login'), 700);
+      return;
+    }
+    if (!res.ok) throw new Error(data.error || 'Unable to create payment order');
+    gatewayOrderId = data.razorpayOrderId;
+    await loadRazorpay();
     document.getElementById("gLoader").classList.remove("show");
     closeBuy();
-    if (res.ok) {
-      showToast('Purchase successful!');
-      setTimeout(function () { window.location.reload(); }, 1500);
-    } else {
-      const msg = data.error || 'Purchase failed. Check balance.';
-      showToast(msg, 4);
-      if (isLowBalance(msg)) {
-        setTimeout(function () { window.location.reload(); }, 1500);
+
+    let paymentHandled = false;
+    const checkout = new window.Razorpay({
+      key: data.keyId,
+      amount: data.amount,
+      currency: data.currency,
+      order_id: gatewayOrderId,
+      name: 'Amul Ghee',
+      description: data.productName,
+      method: { upi: true, card: true, netbanking: true, wallet: true },
+      theme: { color: '#E60012' },
+      handler: async response => {
+        paymentHandled = true;
+        try {
+          const verifyResponse = await apiFetch('/api/payment/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(response)
+          });
+          if (!verifyResponse.ok && verifyResponse.status !== 202) {
+            const result = await verifyResponse.json().catch(() => ({}));
+            throw new Error(result.error || 'Payment verification failed');
+          }
+        } catch (error) {
+          showToast(error.message || 'Checking payment status…', 4);
+        }
+        navigate(`/payment-result?orderId=${encodeURIComponent(gatewayOrderId)}`);
+      },
+      modal: {
+        ondismiss: async () => {
+          if (paymentHandled) return;
+          await apiFetch(`/api/payment/cancel/${encodeURIComponent(gatewayOrderId)}`, { method: 'POST' }).catch(() => {});
+          showToast('Payment cancelled. You can try again.', 4);
+        }
       }
-    }
+    });
+    checkout.on('payment.failed', response => {
+      const message = response?.error?.description || 'Payment failed. Please try again.';
+      showToast(message, 4);
+      navigate(`/payment-result?orderId=${encodeURIComponent(gatewayOrderId)}`);
+    });
+    checkout.open();
   } catch (err) {
     document.getElementById("gLoader").classList.remove("show");
-    closeBuy();
-    showToast('Network error. Please try again.');
+    if (gatewayOrderId) {
+      await apiFetch(`/api/payment/cancel/${encodeURIComponent(gatewayOrderId)}`, { method: 'POST' }).catch(() => {});
+    }
+    showToast(err.message || 'Unable to start payment. Please try again.', 4);
   }
+}
+
+async function loadProductCatalog() {
+  const response = await apiFetch('/api/products');
+  if (!response.ok) throw new Error('Unable to load current product prices.');
+  const products = await response.json();
+  const byCatalogId = new Map(products.map(product => [String(product.catalogId), product]));
+  const formatPrice = value => '₹' + Number(value).toLocaleString('en-IN');
+
+  document.querySelectorAll('.buyBtn').forEach(button => {
+    const product = byCatalogId.get(button.getAttribute('data-product-id'));
+    if (!product || !product.isActive) {
+      button.disabled = true;
+      return;
+    }
+    const isOfferPlan = button.getAttribute('data-product-id') === '27';
+    const displayPrice = isOfferPlan ? 10 : product.price;
+    button.setAttribute('data-db-product-id', product._id);
+    button.setAttribute('data-name', product.name);
+    button.setAttribute('data-price', formatPrice(displayPrice));
+    const card = button.closest('.product');
+    const title = card?.querySelector('.p-title');
+    const price = card?.querySelector('.p-row--price .p-val');
+    if (title) title.textContent = product.name;
+    if (price) price.textContent = formatPrice(displayPrice);
+    if (isOfferPlan) {
+      const rows = card?.querySelectorAll('.p-row');
+      if (rows?.[1]) rows[1].querySelector('.p-val').textContent = '₹15';
+      if (rows?.[2]) rows[2].querySelector('.p-val').textContent = '₹30';
+      button.setAttribute('data-daily', '₹15');
+      button.setAttribute('data-total', '₹30');
+    }
+    button.disabled = false;
+  });
+  catalogReadyRef.current = true;
 }
 
   useEffect(() => {
 
 const popup = document.getElementById("welcomePopup");
 if (popup) popup.style.display = "";
+document.querySelectorAll('.buyBtn').forEach(button => { button.disabled = true; });
+loadProductCatalog().catch(error => showToast(error.message || 'Unable to load products.', 4));
 
 const RIPPLE = ".quick-item, .p-buy, .banner-nav, .cf-yes, .cf-no, .svc-item, .svc-go, .pop-cta, .nav-item, .product, .product-tab";
 const LIGHT = ".p-buy, .cf-yes, .pop-cta, .banner-nav";
@@ -193,19 +264,19 @@ return () => {
                 </div>
             </div>
             <div className="pop-cta-row">
-                <a href="https://t.me/Kit_Kat_Support" target="_blank" rel="noopener" className="pop-cta pop-cta--sup" onClick={(e) => closeWelcome()}>
+                <a href="https://t.me/amulGhee" target="_blank" rel="noopener" className="pop-cta pop-cta--sup" onClick={(e) => closeWelcome()}>
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path fill="currentColor" fillRule="evenodd" d="M10.4036 22.4797L10.6787 22.015C11.1195 21.2703 11.3399 20.8979 11.691 20.6902C12.0422 20.4825 12.5001 20.4678 13.4161 20.4385C14.275 20.4111 14.8523 20.3361 15.3458 20.1317C16.385 19.7012 17.2106 18.8756 17.641 17.8365C17.9639 17.0571 17.9639 16.0691 17.9639 14.093V13.2448C17.9639 10.4683 17.9639 9.08006 17.3389 8.06023C16.9892 7.48958 16.5094 7.0098 15.9388 6.66011C14.919 6.03516 13.5307 6.03516 10.7542 6.03516H8.20964C5.43314 6.03516 4.04489 6.03516 3.02507 6.66011C2.45442 7.0098 1.97464 7.48958 1.62495 8.06023C1 9.08006 1 10.4683 1 13.2448V14.093C1 16.0691 1 17.0571 1.32282 17.8365C1.75326 18.8756 2.57886 19.7012 3.61802 20.1317C4.11158 20.3361 4.68882 20.4111 5.5477 20.4385C6.46368 20.4678 6.92167 20.4825 7.27278 20.6902C7.6239 20.8979 7.84431 21.2703 8.28514 22.015L8.5602 22.4797C8.97002 23.1721 9.9938 23.1721 10.4036 22.4797Z" clipRule="evenodd" />
                         <path fill="currentColor" opacity=".55" d="M15.486 1C16.7529 0.999992 17.7603 0.999986 18.5683 1.07681C19.3967 1.15558 20.0972 1.32069 20.7212 1.70307C21.3632 2.09648 21.9029 2.63623 22.2963 3.27821C22.6787 3.90219 22.8438 4.60265 22.9226 5.43112C22.9994 6.23907 22.9994 7.24658 22.9994 8.51343V9.37869C22.9994 10.2803 22.9994 10.9975 22.9597 11.579C22.9191 12.174 22.8344 12.6848 22.6362 13.1632C22.152 14.3323 21.2232 15.2611 20.0541 15.7453L19.966 15.7804H17.9477C17.9639 15.416 17.9639 14.8217 17.9639 14.093V13.2448C17.9639 10.4683 17.9639 9.08006 17.3389 8.06023C16.9892 7.48958 16.5094 7.0098 15.9388 6.66011C14.919 6.03516 13.5307 6.03516 10.7542 6.03516H8.20964C7.22423 6.03516 6.41369 6.03516 5.73242 6.06309V4.4127C5.86255 4.0169 5.95202 3.75751 6.20848 3.27821C6.60188 2.63623 7.14163 2.09648 7.78361 1.70307C8.40759 1.32069 9.10805 1.15558 9.93651 1.07681C10.7445 0.999986 11.7519 0.999992 13.0188 1H15.486Z" />
                     </svg>
                     <span>Support</span>
                 </a>
-                <a href="https://t.me/+PvyQFGj3245hYmRl" target="_blank" rel="noopener" className="pop-cta" onClick={(e) => closeWelcome()}>
+                <a href="https://t.me/amulGhee" target="_blank" rel="noopener" className="pop-cta" onClick={(e) => closeWelcome()}>
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path fill="currentColor" fillRule="evenodd" d="M5.796 18.204L21.512 2.488c-.988-.989-2.86-.364-6.606.884l-9.331 3.11c-2.082.694-3.123 1.041-3.439 1.804q-.112.271-.133.564c-.059.824.717 1.6 2.269 3.151l.283.283c.254.254.382.382.478.523c.19.28.297.607.31.945c.008.171-.019.35-.072.705c-.196 1.304-.294 1.956-.179 2.458c.114.495.362.938.704 1.289" clipRule="evenodd" />
                         <path fill="currentColor" d="m17.498 18.486l3.13-9.392c1.25-3.745 1.873-5.617.885-6.606L5.797 18.204c.348.356.794.617 1.296.74c.5.122 1.153.033 2.46-.144l.071-.01c.369-.05.553-.075.73-.064c.32.02.63.124.898.303c.147.099.278.23.541.493l.251.251c1.51 1.51 2.266 2.265 3.067 2.226c.22-.01.438-.062.64-.151c.734-.323 1.072-1.336 1.747-3.362" opacity=".5" />
                     </svg>
-                    <span>Channel</span>
+                    <span>Telegram</span>
                 </a>
             </div>
         </div>
@@ -267,14 +338,14 @@ return () => {
                                     <span className="p-quota">Limit 0/10</span>
                                 </div>
                                 <div className="p-stats">
-                                    <div className="p-row p-row--price"><span className="p-dot"></span><span className="p-lbl">Price</span><span className="p-val">₹720</span></div>
-                                    <div className="p-row"><span className="p-dot"></span><span className="p-lbl">Daily</span><span className="p-val">₹4,354</span></div>
-                                    <div className="p-row"><span className="p-dot"></span><span className="p-lbl">Total</span><span className="p-val">₹8,708</span></div>
+                                    <div className="p-row p-row--price"><span className="p-dot"></span><span className="p-lbl">Price</span><span className="p-val">₹10</span></div>
+                                    <div className="p-row"><span className="p-dot"></span><span className="p-lbl">Daily</span><span className="p-val">₹15</span></div>
+                                    <div className="p-row"><span className="p-dot"></span><span className="p-lbl">Total</span><span className="p-val">₹30</span></div>
                                     <div className="p-row p-row--end"><span className="p-dot"></span><span className="p-lbl">End
                                             day</span><span className="p-val">2 day</span></div>
                                 </div>
                             </div>
-                            <button type="button" className="p-buy buyBtn" data-product-id="27" data-name="Offer Plan-Daily Withdrawal" data-image="image/82-F2973-F-DD23-441-D-B355-3-A3950-ADA589.png" data-price="₹720" data-daily="₹4,354" data-days="2 Days" data-total="₹8,708">
+                            <button type="button" className="p-buy buyBtn" data-product-id="27" data-name="Offer Plan-Daily Withdrawal" data-image="image/82-F2973-F-DD23-441-D-B355-3-A3950-ADA589.png" data-price="₹10" data-daily="₹15" data-days="2 Days" data-total="₹30">
                                 Buy Now
                                 <svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path fillRule="evenodd" clipRule="evenodd" d="M1.28869 2.76282C1.41968 2.36986 1.84442 2.15749 2.23737 2.28848L2.50229 2.37678C2.51549 2.38118 2.52864 2.38557 2.54176 2.38994C3.16813 2.59871 3.69746 2.77513 4.11369 2.96876C4.55613 3.17459 4.94002 3.42968 5.23112 3.83355C5.52221 4.23743 5.64282 4.68229 5.69817 5.16711C5.75025 5.62321 5.75023 6.18117 5.7502 6.84142L5.7502 9.49999C5.7502 10.9354 5.7518 11.9365 5.85335 12.6919C5.952 13.4256 6.13245 13.8142 6.40921 14.091C6.68598 14.3677 7.07455 14.5482 7.80832 14.6468C8.56367 14.7484 9.56479 14.75 11.0002 14.75H18.0002C18.4144 14.75 18.7502 15.0858 18.7502 15.5C18.7502 15.9142 18.4144 16.25 18.0002 16.25H10.9453C9.57774 16.25 8.47542 16.25 7.60845 16.1335C6.70834 16.0125 5.95047 15.7536 5.34855 15.1516C4.74664 14.5497 4.48774 13.7918 4.36673 12.8917C4.25017 12.0248 4.25018 10.9225 4.2502 9.55487L4.2502 6.88303C4.2502 6.17003 4.24907 5.69826 4.20785 5.33726C4.16883 4.99541 4.10068 4.83052 4.01426 4.71062C3.92784 4.59072 3.79296 4.47392 3.481 4.3288C3.15155 4.17554 2.70435 4.02527 2.02794 3.79981L1.76303 3.7115C1.37008 3.58052 1.15771 3.15578 1.28869 2.76282Z" fill="#ffffff" />
@@ -496,7 +567,7 @@ return () => {
                 </div>
             </div>
         </div>
-        <a href="https://t.me/Kit_Kat_Support" target="_blank" rel="noopener" className="float-support" aria-label="Customer Support">
+        <a href="https://t.me/amulGhee" target="_blank" rel="noopener" className="float-support" aria-label="Customer Support">
             <span className="sup-ic">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path fill="currentColor" opacity=".55" d="M12 2a9 9 0 0 0-9 9v5a2 2 0 0 0 2 2h1v-7H4v-1A8 8 0 0 1 20 10v1h-2v7h1a2 2 0 0 0 2-2v-5a9 9 0 0 0-9-9Z" />
@@ -571,7 +642,7 @@ return () => {
                     <div className="t">Customer Care</div>
                     <div className="s">Get help from support</div>
                 </div>
-                <a className="svc-go" href="https://t.me/Kit_Kat_Support" target="_blank" rel="noopener">Open</a>
+                <a className="svc-go" href="https://t.me/amulGhee" target="_blank" rel="noopener">Open</a>
             </div>
             <div className="svc-item">
                 <div className="svc-ic chan"><svg viewBox="0 0 24 24" fill="none">
@@ -581,7 +652,17 @@ return () => {
                     <div className="t">Telegram Channel</div>
                     <div className="s">Join our official channel</div>
                 </div>
-                <a className="svc-go" href="https://t.me/+PvyQFGj3245hYmRl" target="_blank" rel="noopener">Join</a>
+                <a className="svc-go" href="https://t.me/amulGhee" target="_blank" rel="noopener">Join</a>
+            </div>
+            <div className="svc-item">
+                <div className="svc-ic care"><svg viewBox="0 0 24 24" fill="none">
+                        <path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm-5 10c.45-2.45 2.13-4 5-4s4.55 1.55 5 4H7Z" />
+                    </svg></div>
+                <div className="svc-info">
+                    <div className="t">AI Bot</div>
+                    <div className="s">Get instant automated support</div>
+                </div>
+                <a className="svc-go" href="https://t.me/amulGhee" target="_blank" rel="noopener">Open</a>
             </div>
         </div>
         <div className="load-ov" id="gLoader">

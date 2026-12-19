@@ -21,7 +21,7 @@ function switchMode(mode) {
   document.getElementById('tabLogin').classList.toggle('active', !isRegister);
   document.getElementById('tabLogin').setAttribute('aria-selected', String(!isRegister));
 
-  document.getElementById('nameFieldGroup').style.display = isRegister ? 'flex' : 'none';
+  document.getElementById('nameFieldGroup').style.display = 'flex';
   document.getElementById('confirmFieldGroup').style.display = isRegister ? 'flex' : 'none';
   document.getElementById('refFieldGroup').style.display = isRegister ? 'flex' : 'none';
 
@@ -68,7 +68,7 @@ async function handleSubmit(e) {
   const refCode = document.getElementById('refCode') ? document.getElementById('refCode').value.trim() : '';
   const agreed = document.getElementById('agreeTerms').checked;
 
-  if (currentModeRef.current === 'register' && name.length < 2) {
+  if (name.length < 2) {
     showToast('Please enter your name');
     btn.disabled = false; label.textContent = orig; return;
   }
@@ -102,7 +102,7 @@ async function handleSubmit(e) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ mobileNumber: phone, password: password })
+        body: JSON.stringify({ fullName: name, mobileNumber: phone, password: password })
       });
     }
     data = await res.json().catch(() => ({}));

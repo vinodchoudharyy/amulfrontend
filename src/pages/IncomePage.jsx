@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch, showToastById, loadRazorpay, API_BASE } from '../lib/api.js';
 import '../styles/Income.css';
 
 export default function IncomePage() {
   const navigate = useNavigate();
+  const [transactions, setTransactions] = useState([]);
+  const [historyError, setHistoryError] = useState('');
 
   useEffect(() => {
 
@@ -39,6 +41,20 @@ if (timerEl) {
   return () => clearInterval(timerId);
 }
 
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch('/api/payment/history')
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Unable to load transaction history.');
+        if (active) setTransactions(data.items || []);
+      })
+      .catch(error => {
+        if (active) setHistoryError(error.message || 'Unable to load transaction history.');
+      });
+    return () => { active = false; };
   }, []);
 
   return (
@@ -127,6 +143,36 @@ if (timerEl) {
         <div className="empty-desc">Explore the plans and start earning daily.</div>
         <Link to="/home" className="p-buy">Explore plans →</Link>
       </div>
+
+      <section className="transaction-history-card" aria-label="Transaction history">
+        <h2>Transaction history</h2>
+        {historyError && <p className="transaction-history-error" role="alert">{historyError}</p>}
+        {!historyError && transactions.length === 0 && (
+          <p className="transaction-history-empty">Your payments and recharges will appear here.</p>
+        )}
+        {transactions.map(transaction => {
+          const transactionId = transaction.razorpayPaymentId || transaction.razorpayOrderId || transaction.receipt;
+          return (
+            <Link
+              className="transaction-history-item"
+              key={transaction._id}
+              to={`/payment-result?orderId=${encodeURIComponent(transaction.razorpayOrderId || '')}`}
+            >
+              <span className="transaction-history-main">
+                <strong>{transaction.productName}</strong>
+                <small title={transactionId}>ID: {transactionId}</small>
+                <small>{new Date(transaction.paidAt || transaction.createdAt).toLocaleString('en-IN')}</small>
+              </span>
+              <span className="transaction-history-side">
+                <strong>₹{Number(transaction.amount || 0).toLocaleString('en-IN')}</strong>
+                <small className={`transaction-history-status transaction-history-status--${transaction.status}`}>
+                  {transaction.status}
+                </small>
+              </span>
+            </Link>
+          );
+        })}
+      </section>
     </div>
 
     <nav className="footer">

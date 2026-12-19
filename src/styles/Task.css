@@ -492,6 +492,19 @@
       font-weight: 700;
     }
 
+    .page-task .plan-required-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-task .plan-required-dismiss {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
     /* Bottom Navigation */
     .page-task .footer {
       position: fixed;

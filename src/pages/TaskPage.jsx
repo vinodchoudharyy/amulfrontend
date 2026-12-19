@@ -19,6 +19,8 @@ const hintEl = document.getElementById("task-hint");
 const winModal = document.getElementById("win-modal");
 const winPrizeText = document.getElementById("win-prize-text");
 const winCloseBtn = document.getElementById("win-close-btn");
+const planModal = document.getElementById("plan-required-modal");
+const planModalClose = document.getElementById("plan-required-close");
 
 const cx = 110, cy = 110, R = 108;
 const sliceDeg = 360 / prizes.length;
@@ -64,10 +66,20 @@ prizes.forEach((amount, i) => {
 
 let spinsLeft = 1;
 let isSpinning = false;
+let hasPurchasedPlan = false;
 let currentRotation = 0;
 
 function updateSpinUI() {
   spinsCountEl.textContent = spinsLeft;
+  if (!hasPurchasedPlan) {
+    barBtn.textContent = "Unlock Spin";
+    barBtn.classList.add("is-empty");
+    centerBtn.disabled = isSpinning;
+    barBtn.disabled = isSpinning;
+    hintEl.textContent = "Buy any plan first to unlock the daily spin";
+    return;
+  }
+
   if (spinsLeft <= 0) {
     barBtn.textContent = "No spins left";
     barBtn.classList.add("is-empty");
@@ -77,14 +89,30 @@ function updateSpinUI() {
     barBtn.classList.remove("is-empty");
     hintEl.textContent = "Tap SPIN GO to win up to ₹400 bonus points";
   }
+  centerBtn.disabled = isSpinning || spinsLeft <= 0;
+  barBtn.disabled = isSpinning || spinsLeft <= 0;
+}
+
+function showPlanRequired() {
+  if (planModal) planModal.classList.add("show");
+}
+
+function hidePlanRequired() {
+  if (planModal) planModal.classList.remove("show");
 }
 
 async function loadSpinState() {
   try {
     const res = await apiFetch('/api/spin/mine');
-    if (res.status === 401) { spinsLeft = 0; hintEl.textContent = "Login to get your free daily spin"; updateSpinUI(); return; }
+    if (res.status === 401) {
+      spinsLeft = 0;
+      hintEl.textContent = "Login and buy a plan to unlock your daily spin";
+      updateSpinUI();
+      return;
+    }
     if (!res.ok) return;
     const data = await res.json();
+    hasPurchasedPlan = Boolean(data.hasPurchasedPlan);
     spinsLeft = data.hasSpunToday ? 0 : 1;
     updateSpinUI();
   } catch (e) {}
@@ -92,6 +120,10 @@ async function loadSpinState() {
 
 async function triggerSpin() {
   if (isSpinning) return;
+  if (!hasPurchasedPlan) {
+    showPlanRequired();
+    return;
+  }
   if (spinsLeft <= 0) {
     hintEl.style.color = "#E60012";
     hintEl.textContent = "No spins left! Come back tomorrow for your free spin.";
@@ -112,12 +144,22 @@ async function triggerSpin() {
   try {
     const res = await apiFetch('/api/spin/go', { method: 'POST' });
     if (res.status === 401) {
-      hintEl.textContent = "Please login to spin";
+      hasPurchasedPlan = false;
+      spinsLeft = 0;
+      isSpinning = false;
+      updateSpinUI();
+      hintEl.textContent = "Please login and buy a plan to unlock spins";
       setTimeout(() => navigate('/login'), 800);
-      isSpinning = false; centerBtn.disabled = false; barBtn.disabled = false;
       return;
     }
     const data = await res.json().catch(() => ({}));
+    if (res.status === 403) {
+      hasPurchasedPlan = false;
+      updateSpinUI();
+      hintEl.textContent = data.error || "Buy any plan first to unlock the daily spin";
+      isSpinning = false;
+      return;
+    }
     if (!res.ok) throw new Error(data.error || 'Spin failed');
     amount = String(data.amount);
   } catch (err) {
@@ -152,6 +194,10 @@ async function triggerSpin() {
 
 if (centerBtn) centerBtn.addEventListener("click", triggerSpin);
 if (barBtn) barBtn.addEventListener("click", triggerSpin);
+if (planModalClose) planModalClose.addEventListener("click", hidePlanRequired);
+if (planModal) planModal.addEventListener("click", (e) => {
+  if (e.target === planModal) hidePlanRequired();
+});
 if (winCloseBtn) winCloseBtn.addEventListener("click", () => winModal.classList.remove("show"));
 if (winModal) winModal.addEventListener("click", (e) => {
   if (e.target === winModal) winModal.classList.remove("show");
@@ -336,6 +382,16 @@ loadSpinState();
         <div className="win-prize" id="win-prize-text">₹250</div>
         <div className="win-sub">Cash reward has been added to your wallet balance.</div>
         <button type="button" className="win-close" id="win-close-btn">Awesome</button>
+      </div>
+    </div>
+
+    <div className="win-modal plan-required-modal" id="plan-required-modal" role="dialog" aria-modal="true" aria-labelledby="plan-required-title">
+      <div className="win-box">
+        <div className="win-badge">!</div>
+        <div className="win-title" id="plan-required-title">Buy a plan to spin</div>
+        <div className="win-sub">Purchase any plan first to unlock your free daily spin.</div>
+        <Link to="/home" className="win-close plan-required-cta" onClick={() => hidePlanRequired()}>Explore Plans</Link>
+        <button type="button" className="plan-required-dismiss" id="plan-required-close">Maybe later</button>
       </div>
     </div>
 
