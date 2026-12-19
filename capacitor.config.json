@@ -1,8 +1,0 @@
-{
-  "appId": "com.amulghee.app",
-  "appName": "Amul Ghee",
-  "webDir": "dist",
-  "server": {
-    "androidScheme": "https"
-  }
-}
