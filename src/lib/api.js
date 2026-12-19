@@ -1,7 +1,11 @@
+import { Capacitor } from '@capacitor/core';
+
 const configuredApiBase = import.meta.env.VITE_API_BASE;
 export const API_BASE = (configuredApiBase || (import.meta.env.DEV
   ? 'http://localhost:5000'
-  : '')).replace(/\/+$/, '');
+  : Capacitor.isNativePlatform()
+    ? 'https://amulbackend.onrender.com'
+    : '')).replace(/\/+$/, '');
 
 export async function apiFetch(path, opts) {
   let res = await fetch(API_BASE + path, Object.assign({ credentials: 'include' }, opts || {}));
