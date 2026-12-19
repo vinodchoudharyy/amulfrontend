@@ -4,7 +4,7 @@ const configuredApiBase = import.meta.env.VITE_API_BASE;
 export const API_BASE = (configuredApiBase || (import.meta.env.DEV
   ? 'http://localhost:5000'
   : Capacitor.isNativePlatform()
-    ? 'https://amulbackend.onrender.com'
+    ? 'https://amulbackend-8fff.onrender.com'
     : '')).replace(/\/+$/, '');
 
 export async function apiFetch(path, opts) {
