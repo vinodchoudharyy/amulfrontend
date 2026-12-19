@@ -189,7 +189,7 @@ if (timerEl) {
         <span>Income</span>
       </Link>
       <Link to="/home" className="nav-spin" aria-label="Lucky wheel">
-        <span className="nav-spin__btn"><img src="https://i.postimg.cc/mZdkqZBn/IMG-6086.png" alt="" /></span>
+        <span className="nav-spin__btn"><img src="/image/lucky-wheel.svg" alt="" /></span>
         <span>Task</span>
       </Link>
       <Link to="/home" className="nav-item">

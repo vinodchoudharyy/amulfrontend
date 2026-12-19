@@ -588,7 +588,7 @@ return () => {
                         <path d="M4 12h16" opacity=".5" />
                     </g>
                 </svg><span>Income</span></Link>
-            <Link to="/task" className="nav-spin" aria-label="Lucky wheel"><span className="nav-spin__btn"><img src="https://i.postimg.cc/mZdkqZBn/IMG-6086.png" alt="" /></span><span>Task</span></Link>
+            <Link to="/task" className="nav-spin" aria-label="Lucky wheel"><span className="nav-spin__btn"><img src="/image/lucky-wheel.svg" alt="" /></span><span>Task</span></Link>
             <Link to="/team" className="nav-item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <g fill="currentColor">
                         <circle cx="15" cy="6" r="3" opacity=".5" />

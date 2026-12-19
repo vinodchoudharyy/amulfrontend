@@ -268,7 +268,7 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
         <span>Income</span>
       </Link>
       <Link to="/task" className="nav-spin" aria-label="Lucky wheel">
-        <span className="nav-spin__btn"><img src="https://i.postimg.cc/mZdkqZBn/IMG-6086.png" alt="" /></span>
+        <span className="nav-spin__btn"><img src="/image/lucky-wheel.svg" alt="" /></span>
         <span>Task</span>
       </Link>
       <Link to="/team" className="nav-item active">
